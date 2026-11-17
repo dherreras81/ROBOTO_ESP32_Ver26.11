@@ -1,0 +1,158 @@
+//**************************************************************************************************
+//  NOTAS:
+//  IDEAS:  1. TABLET COMO CONTROLADOR Y MONITOR DE ESTADO, 
+//          2. USAR LOS PINES DE UART/USB PARA COMUNICAR POR BLUETOOTH, ASÍ NO TENGO Q RE CODIFICAR EL PROGRAMA Y LIBRERÍAS
+//          3. PROGRAMA de CONTROL RC DESDE APP Android
+//          4. DISTANCIA IR * IDEA, HACER UN RADAR O SIMILAR A "LIDAR" 
+// 
+//**************************************************************************************************
+//**************************************************************************************************
+//  ETAPA                           ESTADO
+//  CABLEADO Y CONEXIONADO          
+//      MOTORES FRONTALES           ** REHACER, Probar Drivers
+//      MOTORES TRASEROS            ** REHACER, Probar Drivers
+//      SENSORES,                   
+//       ENCODERS                   ** REHACER
+//       DISTANCIA US FRONTALES     Soportes OK,    ** REHACER
+//       DISTANCIA US TRASEROS      Soportes OK,    ** REHACER
+//       IR  FRONTALES              Soportes OK,    ** REHACER
+//       IR  TRASEROS               Soportes OK,    ** REHACER
+//       SEGUIDOR DE LINEA FRONTAL  Diseñar Soporte y Comunicaciones, I2C       ** REHACER
+//      LCD SPI                     ** REHACER
+// 
+//  SOFTWARE
+//      CLI                         * MIGRAR A ESP32, Falta codigo en el MAIN, PROBAR FUNCIONAMIENTO Y SUB FUNCIONES DE PRUEBAS
+//      MOTORES FRONTALES           MIGRAR A ESP32, CON PCA8574
+//      MOTORES TRASEROS            MIGRAR A ESP32, CON PCA8574
+//      SENSORES,                   
+//       ENCODERS                   MIGRAR A ESP32, DIRECTO AL ESP32
+//       DISTANCIA US FRONTALES     MIGRAR A ESP32, CON PCF8574
+//       DISTANCIA US TRASEROS      MIGRAR A ESP32, CON PCF8574
+//       IR  FRONTALES              MIGRAR A ESP32, CON PCF8574
+//       IR  TRASEROS               MIGRAR A ESP32, CON PCF8574
+//       SEGUIDOR DE LINEA FRONTAL  MIGRAR A ESP32, NO DEFINIDO 
+//      Implementar I2C             * OK, PCA OK 
+//      Escanner I2C                * OK, PCA OK, modificado para escanear los 2 canales I2C
+//      Gyroscopio                  ** REHACER I2C, Instalado en el MAIN, OK, TENGO COMUNICACION.
+//      PCA 9685 1                  * PRUEBA OK Y FUNCION DE LECTURA
+//      PCA 9685 2                  * PRUEBA OK Y FUNCION DE LECTURA
+//      MCP 23017 1                 * PRUEBA OK, REVISAR CONFIGURACION PARA QUE LOS PINES SEAN INPUTS
+//      Fuente Servos               ** REHACER
+//      BT01 Y BT02                 // REVISAR COMO SE USA ESTA LIBRERIA, PUEDE SER QUE NO SEA NECESARIA
+//
+//      DEBUG EN TABLET POR BLUETOOTH DEL ESP32
+//  
+//**************************************************************************************************
+//  FECHA: 
+//  2026    
+//      11.16 - AGREGO SEGUNDO CANAL I2C PARA LOS PCA Y MODIFICO LA FUNCION DE SCANNER I2C 
+//          I2C SCANNER Canal 0 -> Wire      SDA_1 21 y SCL_1 22
+//          I2C device found at address 0x20  !
+//          I2C device found at address 0x22  !
+//          I2C device found at address 0x24  !
+//
+//          I2C SCANNER Canal 1 -> Wire1     SDA_2 18 y SCL_2 19
+//          I2C device found at address 0x40  !
+//          I2C device found at address 0x41  !
+//          I2C device found at address 0x70  ! * no se que es esto 
+//
+//      11.14 - LISTO
+//          MURIO EL CHIPKIT - VOY A APROVECHAR DE MIGRAR A ESP32 
+//      11.13 - LISTO
+//          Hacer Programa para Prueba de Lectura de MCP23017   - Listo
+//          Hacer Programa para Prueba de Lectura de PCA8574    - Listo
+//      11.07 - LISTO
+//          MCP23017 16 IO En direccion 0x20 Listo
+//      11.03
+//          Al conectar el ENCODER FDerecho, se apaga el sistema, puede ser que esté en corto el encoder?
+//      10.27
+//          TAREA: Conectar y probar sensores, USonido
+//          11.04
+//              FALTA: terminar el cableado y conectado, para probar
+//              BUSCAR LOS CONECTORES FC12 - HAY QUE BUSCAR EN LA BODEGA, YA BUSQUÉ EN LA PIESA
+//      10.26
+//          LCD Frontal, conectado, OK
+//          Usar los sensores IR en los JC07 al 10
+//      10.25
+//          Servo 4, 180 Horizontal, 90 Vertical, 
+//          Servo 3, 180 Horizontal, 90 Vertical,
+//          Servo 2, 0 Horizontal, 90 Vertical,
+//          Servo 1, 30 Izq, 120 Frente, 180 Derecha
+//     **   AGREGAR FINES DE CARRERA AL PROXIMO DISEÑO, ES NECESARIO PARA NO QUEMAR LOS SERVOS
+//     **   AJUSTO LOS VALORES DE POSICION MAX Y MIN PARA QUE CUADREN CON 180° AUNQUE EL SERVO DA MAS RECORRIDO
+//      10.23 Ordeno el programa y agrego los chequeos de librerias, 
+//          agrego fuente regulada para la placa MX7 y PCA Motores,
+//      10.21 
+//          REVISAR CABLEADO DE LOS SERVOS 3 Y 4
+//          Retomar el 10.18 desarmar el cuello y probar los servos afuera,
+//          AJUSTAR LA POSICION DE LOS SERVOS A 0 O 180 PARA REPOSO
+//      10.20 
+//     **   PARA EL DISPLAY DE LA CABEZA USAR EL SPI2 ??    **
+//          BT01 Y BT02   Instalado en el MAIN,
+//          Gyroscopio    Instalado en el MAIN,
+//          PCA 9685      Instalado en el MAIN,
+//          Fuente Servos Instalado en el MAIN,
+//      10.20 BT01 por Software, hay que seguir integrando porque no me deja mandar los comandos AT
+//          me manda "E" cada 1 segundo aprox
+//          EL BT01 YA ESTÁ CONFIGURADO, SERÍA BUENO  TENER EL PROGRAMA PARA HABLAR CON ÉL IMPLEMENTADO
+//          CAMBIAR LOS NOMBRES BT01 -> BT02 Y VICEVERSA
+//          el BT05 es un modulo BLE por lo tanto no se enlaza por medio de la configuracion de la tablet, 
+//          hay que conectar usando el BLE controller en la tablet Android, ahí conecta al toque
+//      10.18 Servos Cuello, I2C DTI0 el PCA direccion 0x41 hay q probar la funcion con el servo 
+//          R: Funcion OK, pero hay que probar los servos, no todos funcionan, placa PCA o los servos mismos ?? 
+//   ** 10.14  Seguidor de Linea, lo leo con el PCF8574 direccion 0x20
+//   **     R: falta una Resistencia PullDown, para que se vaya a 0 la entrada, hay que probarlo 
+//   **        pero necesito un arreglo de Resistencias, hay q comprarlo en Sn Diego.
+//      10.09 IDEA: usar la RPI PICO para leer el sensor de lineas
+//          R: usaré el PCF 8574 comunicado por I2C   
+//      10.08 Implemento funcion de escaneo I2C, usando Wire.h y Wire.end() para liberar el bus
+//      10.08 BTSerialSW descartado por ahora, no tengo un modulo BT 4.0 o 5.0 para conectar con la tablet o celular
+//      10.08 implemento funcion de cancelacion de programa, usando tecla 'q' para salir con confirmacion y/n
+//          pendiente, pasar a interrupcion de UART, para no perder datos  * 
+//          agregue lo que indicaba claude pero ahora no recibe el mensaje 
+//      10.06 Implemento Libreria de Comandos CLI usando Serial.available()
+//  
+//**************************************************************************************************
+//  24.10.26
+//    Comandos AT:
+//  * AT                  Check if the command terminal work normally  *
+//  * AT+RESET            Software reboot				               *
+//  * AT+VERSION          Get firmware, bluetooth, HCI and LMP version *
+//  * AT+HELP             List all the commands		                   *
+//  * AT+NAME             Get/Set local device name                    *
+//  * AT+PIN              Get/Set pin code for pairing                 *
+//  * AT+BAUD             Get/Set baud rate		                       *
+//                        AT+BAUD4 = 9600 AT+BAUD6 = 38400 AT+BAUD8 = 115200
+//  * AT+LADDR            Get local bluetooth address		           *
+//  * AT+DEFAULT          Restore factory default			           *
+//  * AT+RENEW            Restore factory default			           *
+//  * AT+STATE            Get current state				               * ERROR
+//  * AT+PWRM             Get/Set power on mode(low power) 		       *
+//  * AT+POWE             Get/Set RF transmit power 		           *
+//  * AT+SLEEP            Sleep mode 		                           *
+//  * AT+ROLE             Get/Set l⸮rrent role.	                       *
+//                        0 : Esclavo 1 : Maestro
+//  * AT+PARI             Get/Set UART parity bit.                     * ERROR
+//  * AT+STOP             Get/Set UART stop bit.                       * ERROR
+//  * AT+INQ              Search slave model                           *
+//  * AT+SHOW             Show the searched slave model.               *
+//  * AT+CONN             Connect the index slave model.               *
+//  * AT+IMME             System wait for command when power on.	   *
+//  * AT+START            System start working.			               * ERROR
+//  * AT+UUID             Get/Set system SERVER_UUID .            	   * FFE0
+//  * AT+CHAR             Get/Set system CHAR_UUID .            	   * FFE1
+//
+//  BT ROBOTO: 
+//  AT+NAME   ROBOTO_BT01   ROBOTO_BT02
+//  AT+VERSION 6.3          6.3
+//  AT+PIN    123456        123456
+//  AT+LADDR  012345678AA3  01234567938F
+//  AT+BAUD8  115200
+//  AT+ROLE0  Esclavo
+//  AT+RESET
+//
+//  CONECTAR
+//    AT+BANDLADDR // Conecta automaticamente al otro modulo
+//
+//  CUANDO RESETEO EL MODULO BT SE PONE A 9600 BAUD, EL SKETCH TAMBIEN TIENE QUE ESTAR A LA MISMA VELOCIDAD
+//  
