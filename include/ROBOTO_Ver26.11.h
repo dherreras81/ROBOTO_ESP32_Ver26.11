@@ -10,7 +10,9 @@
 #define SDA_2 18
 #define SCL_2 19
 
-#include "PCF8574.h"
+//#include "PCF8574.h"
+#include <PCF8574_library.h>
+
 PCF8574 PCF_22(0x22);      // Sensores Ultrasonicos
 PCF8574 PCF_24(0x24);      // Sensores Infrarrojos
 
@@ -24,16 +26,12 @@ PCA9685 PCA9685_41(0x41);  // Servos      // REVISAR DIRECCION
 const int ledPin = 2;      // LED azul integrado en la placa
 
 void Check_PCF_22(){
-  if (PCF_22.isConnected()) {
+  if (PCF_22.isOnline()) {
     Serial.println("PCF8574_22 SENSORES ULTRASONICOS Conectado!");
-    Serial.print("PCF8574_LIB_VERSION: ");Serial.println(PCF8574_LIB_VERSION);
-    Serial.print("PCF8574_DIRECCION: "); Serial.println(PCF_22.getAddress(), HEX);
+//    Serial.print("PCF8574_LIB_VERSION: ");Serial.println(PCF8574_LIB_VERSION);
+//    Serial.print("PCF8574_DIRECCION: "); Serial.println(PCF_22.getAddress(), HEX);
     Serial.println(" ");
 
-    PCF_22.selectAll();
-    delay(10);
-    PCF_22.selectNone();
-    delay(10);
   }
   else {
     Serial.println("PCF8574_22 SENSORES ULTRASONICOS NO_Conectado! REVISAR !!!");
@@ -41,16 +39,11 @@ void Check_PCF_22(){
 }
 
 void Check_PCF_24(){
-  if (PCF_24.isConnected()) {
+  if (PCF_24.isOnline()) {
     Serial.println("PCF8574_24 SENSORES IR Conectado!");
-    Serial.print("PCF8574_LIB_VERSION: ");Serial.println(PCF8574_LIB_VERSION);
-    Serial.print("PCF8574_DIRECCION: "); Serial.println(PCF_24.getAddress(), HEX);
+//    Serial.print("PCF8574_LIB_VERSION: ");Serial.println(PCF8574_LIB_VERSION);
+//    Serial.print("PCF8574_DIRECCION: "); Serial.println(PCF_24.getAddress(), HEX);
     Serial.println(" ");
-
-    PCF_24.selectAll();
-    delay(10);
-    PCF_24.selectNone();
-    delay(10);
   }
   else {
     Serial.println("PCF8574_24 SENSORES IR NO_Conectado! REVISAR !!!");
@@ -96,17 +89,19 @@ void Check_PCA9685_40(){
 // Chequeo de pines de los modulos I2C
 void Prueba_pins_PCF_22(){
 //  Serial.println("TEST 0x22 read(pin)");
+
   for (int pin = 0; pin < 8; pin++){
-    int val = PCF_22.read(pin);
+    int val = PCF_22.digitalRead(pin);
     Serial.print(val);
     Serial.print('\t');
   }
-  Serial.println("TEST 0x22 read(pin)");}
+  Serial.println("TEST 0x22 digitalRead(pin)");}
 
 void Prueba_pins_PCF_24(){
 //  Serial.println("TEST 0x24 read(pin)");
+
   for (int pin = 0; pin < 8; pin++){
-    int val = PCF_24.read(pin);
+    int val = PCF_24.digitalRead(pin);
     Serial.print(val);
     Serial.print('\t');
   }
@@ -133,19 +128,6 @@ void Prueba_pins_PCA9685_41(){
   Serial.println("TEST 0x41 write(pin)");
 
 }
-
-/* 
-FUNCION UTIL, SE PUEDE USAR PARA VALIDAR ACCIONES Y DIAGNOSTICO 
-si es true entonces el modulo esta conectado y funcionando correctamente
-
-PCF_20.isConnected();   
-PCF_24.isConnected();
-
-PCA9685_40.isConnected();
-PCA9685_41.isConnected();
-
-MCP_20.isConnected();
-*/
 
 void I2C_Scan(){
   // put your main code here, to run repeatedly:
@@ -268,7 +250,7 @@ void I2C_Scan1( int C ){
       Serial.println("done\n");
     Wire1.endTransmission();    
   }
-  
+
 }
 
 //**************************************************************************************************
@@ -287,64 +269,9 @@ void I2C_Scan1( int C ){
 //  INT
 
 //  Frente  Der.Sensor US
-#define echoPin_FD PCF_22.0  // attach pin Arduino to pin Echo of HC-SR04
-#define trigPin_FD PCF_22.1  // attach pin Arduino to pin Trig of HC-SR04
-long duration_FD;             // variable for the duration of sound wave travel
-int distance_FD;              // variable for the distance measurement
-
-//  Frente  Izq.Sensor US
-#define echoPin_FI PCF_22.2  // attach pin Arduino to pin Echo of HC-SR04
-#define trigPin_FI PCF_22.3  // attach pin Arduino to pin Trig of HC-SR04
-long duration_FI;             // variable for the duration of sound wave travel
-int distance_FI;              // variable for the distance measurement
- 
-//  Trasero Der.Sensor US
-#define echoPin_TD PCF_22.4  // attach pin Arduino to pin Echo of HC-SR04
-#define trigPin_TD PCF_22.5  // attach pin Arduino to pin Trig of HC-SR04
-long duration_TD;             // variable for the duration of sound wave travel
-int distance_TD;              // variable for the distance measurement
-
-//  Trasero Izq.Sensor US
-#define echoPin_TI PCF_22.6  // attach pin Arduino to pin Echo of HC-SR04
-#define trigPin_TI PCF_22.7  // attach pin Arduino to pin Trig of HC-SR04
-long duration_TI;             // variable for the duration of sound wave travel
-int distance_TI;            // variable for the distance measurement
-
-//  int x = PCF.read();
-//  PCF.write(PIN, HIGH);
-
-int Sensor_FD(){
-
-  PCF_22.write(1, HIGH);
-  delayMicroseconds(2);
-
-  PCF_22.write(1, HIGH);           // Sets the trigPin HIGH (ACTIVE) for 10 microseconds
-  delayMicroseconds(10);
-
-  PCF_22.write(1, LOW);
-
-  duration_FD = pulseIn(0, HIGH);  // Reads the echoPin, returns the sound wave travel time in microseconds
-  distance_FD = duration_FD * 0.034 / 2;    // Speed of sound wave divided by 2 (go and back)
-
-  if(distance_FD >200){
-    distance_FD = 200;
-    }
-
-  return distance_FD;
-//  PARA DEBUG
-//  Serial.print("Distance_FD: ");
-//  Serial.print(distance_FD);
-//  Serial.println(" cm");
-}
-
-void Prueba_SDistancia(){
-
-  Sensor_FD();
-
-}
 
 //**************************************************************************************************
-//  PCF8574_24 SENSORES ULTRASONICOS
+//  PCF8574_24 SENSORES INFRARROJOS
 //  INT
 //   PO Frente  Der.Sensor IR  
 //   P1 Frente  Izq.Sensor IR 
@@ -354,10 +281,34 @@ void Prueba_SDistancia(){
 //   P5 
 //   P6 
 //   P7 
-void Prueba_SPresenciaIR(){
-
+void Init_pins(){
+    PCF_22.pinMode(P0,INPUT,HIGH);
+    PCF_22.pinMode(P1,INPUT,HIGH);
+    PCF_22.pinMode(P2,INPUT,HIGH);
+    PCF_22.pinMode(P3,INPUT,HIGH);
+/*
+    PCF_22.digitalWrite(P0,LOW);
+    PCF_22.digitalWrite(P1,LOW);
+    PCF_22.digitalWrite(P2,LOW);
+    PCF_22.digitalWrite(P3,LOW);
+*/
 }
 
+void Prueba_SPresenciaIR(){
+
+    bool Lect_P0 = PCF_22.digitalRead(P0);
+    bool Lect_P1 = PCF_22.digitalRead(P1);
+    bool Lect_P2 = PCF_22.digitalRead(P2);
+    bool Lect_P3 = PCF_22.digitalRead(P3);
+
+    Serial.println("Lectura PCF_22");
+    Serial.print("P0: ");Serial.println(Lect_P0); // 0 = Activo
+    Serial.print("P1: ");Serial.println(Lect_P1);
+    Serial.print("P2: ");Serial.println(Lect_P2);
+    Serial.print("P3: ");Serial.println(Lect_P3);
+    Serial.println(" ");
+
+}
 
 //**************************************************************************************************
 
@@ -387,3 +338,4 @@ SoftwareSerial BTSerial1(34, 35); // JC01 JC02
 SoftwareSerial BTSerial2(32, 32); // JC03 JC04
 long baudrate=115200;
 */
+

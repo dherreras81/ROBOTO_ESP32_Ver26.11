@@ -19,6 +19,7 @@ Command P_PCF8574;      //  OK
 Command P_MCP23017;     //  OK
 
 Command P_SPresenciaIR;  //  OK
+Command P_SDistanciaUS;  //  OK
 
 #define CHAR_ABORTAR  'q'       // o 0x03 para Ctrl+C
 #define LINEA_MAX     64
@@ -46,7 +47,8 @@ void MenuCallback(cmd* a){
   Serial.println("10. Prueba_PCF8574 ");      // Probar PCF8574 1 y 2
   Serial.println("11. Prueba_MCP23017 ");     // Probar MCP23017
   
-  Serial.println("12. Prueba_SPresencia ");   // Probar Sensor de Presencia
+  Serial.println("12. Prueba_SPresencia  ");   // Probar Sensor de Presencia
+  Serial.println("13. Prueba_SDistanciaUS");   // Probar Sensor de Presencia
 
   Serial.println("# ");  
 }
@@ -96,10 +98,12 @@ bool cancelado(){
 }
 
 //**********************************************************************************
-//  Command Prueba_SDistancia
+//  Command Prueba_SPresencia_IR
 void P_SPresenciaIRCallback(cmd* c){
 
-    Check_PCF_24();
+    Check_PCF_22();
+
+    //Init_pins();
 
     while(true){
         if (cancelado()) {
@@ -107,20 +111,80 @@ void P_SPresenciaIRCallback(cmd* c){
             Serial.println("# Esperando Comando");
             return;                    // <- aquí se interrumpe el callback
         }
+        
+        //Prueba_SPresenciaIR();
+        bool Lect_P0 = PCF_22.digitalRead(P0);
+        bool Lect_P1 = PCF_22.digitalRead(P1);
+        bool Lect_P2 = PCF_22.digitalRead(P2);
+        bool Lect_P3 = PCF_22.digitalRead(P3);
 
-        int Lectura = PCF_24.read(0);
-        Serial.print("Lectura Sensor Presencia: ");Serial.println(Lectura);
+        Serial.println("Lectura PCF_22");
+        Serial.print("P0: ");Serial.println(Lect_P0); // 0 = Activo
+        Serial.print("P1: ");Serial.println(Lect_P1);
+        Serial.print("P2: ");Serial.println(Lect_P2);
+        Serial.print("P3: ");Serial.println(Lect_P3);
+        Serial.println(" ");
+
         delay(500);
+
     }
 
 }
+
 //**********************************************************************************
-//  Command Prueba_PCF8574;
+//  Command Prueba_SDistancia_US
+void P_SDistanciaUSCallback(cmd* c){
+
+    if (PCF_24.isOnline()) {
+        Serial.println("PCF8574_22 SENSORES ULTRASONICOS Conectado!");
+        Serial.println(" ");
+    }
+    else {
+        Serial.println("PCF8574_22 SENSORES ULTRASONICOS NO_Conectado! REVISAR !!!");
+
+        while(true){
+            if (cancelado()) {
+                Serial.println("Programa cancelado por el usuario.");
+                Serial.println("# Esperando Comando");
+                return;                    // <- aquí se interrumpe el callback
+            }
+        }
+    }
+
+    Serial.println(F("TRIG: P1, ECHO: P0"));
+
+    while(true){
+        if (cancelado()) {
+            Serial.println("Programa cancelado por el usuario.");
+            Serial.println("# Esperando Comando");
+            return;                    // <- aquí se interrumpe el callback
+        }
+        //**************************************************
+        // Generate trigger pulse using PCF8574
+        
+        //**************************************************
+
+    }
+    
+}
+
+//**********************************************************************************
+//  Command Prueba_PCF8574;     MODULOS DE ENTRADAS 
 void P_PCF8574Callback(cmd* c){
     Serial.println("EN PRUEBA PCF8574");
 
-    Check_PCF_22();
-    Check_PCF_24();
+    // Check PCF
+    // Configure PCF8574 pins
+    PCF_22.pinMode(P0, INPUT);
+    PCF_22.pinMode(P1, INPUT);
+    PCF_22.pinMode(P2, INPUT);
+    PCF_22.pinMode(P3, INPUT);
+
+    // Initialize PCF8574 after pins are configured
+    if (!PCF_22.begin()){
+        Serial.println(F("ERROR: Could not initialize PCF8574! Check wiring, I2C address, SDA/SCL connections and power."));
+        while(1) delay(100);
+    }
 
     //*********************************//
 //  Prueba de lectura 
@@ -130,8 +194,9 @@ void P_PCF8574Callback(cmd* c){
             Serial.println("# Esperando Comando");
             return;                    // <- aquí se interrumpe el callback
         }
-        Prueba_pins_PCF_22();
-        Prueba_pins_PCF_24();
+
+        Prueba_SPresenciaIR();
+
         delay(500);
 
     }
@@ -229,10 +294,6 @@ void P_SDistanciaCallback(cmd* c){
             return;                    // <- aquí se interrumpe el callback
         }
         
-        Prueba_SDistancia();
-        
-        Serial.print("Distancia: ");Serial.println(distance_FD);
-
         Serial.println("EN PRUEBA SENSORES DISTANCIA");
         //Prueba_Sensores_Distancia(); 
 
@@ -459,6 +520,10 @@ void Conf_CLI(){
     //Creo el comando 12. Prueba Sensores de Presencia
     Serial.print("Creando Comando: ");Serial.println("Prueba Sensores de Presencia");
     P_SPresenciaIR = cli.addCommand("Prueba_SPresencia", P_SPresenciaIRCallback);
+
+    // Creo el comando 13. Prueba Sensores de Distancia US
+    Serial.print("Creando Comando: ");Serial.println("Prueba Sensores de Distancia US");
+    P_SDistanciaUS = cli.addCommand("Prueba_SDistanciaUS", P_SDistanciaUSCallback);
 
 
     Serial.println("Listo..");

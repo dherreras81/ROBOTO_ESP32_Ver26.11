@@ -25,7 +25,7 @@
 //      MOTORES FRONTALES           MIGRAR A ESP32, CON PCA8574
 //      MOTORES TRASEROS            MIGRAR A ESP32, CON PCA8574
 //      SENSORES,                   
-//       ENCODERS                   MIGRAR A ESP32, DIRECTO AL ESP32
+//       ENCODERS                   MIGRAR A ESP32, DIRECTO AL ESP32 ?
 //       DISTANCIA US FRONTALES     MIGRAR A ESP32, CON PCF8574
 //       DISTANCIA US TRASEROS      MIGRAR A ESP32, CON PCF8574
 //       IR  FRONTALES              MIGRAR A ESP32, CON PCF8574
@@ -45,16 +45,27 @@
 //**************************************************************************************************
 //  FECHA: 
 //  2026    
+//          
+//      - CONECTAR FUENTES DE PODER PARA ALIMENTAR EL CONTROLADOR Y LAS PCA 1 y 2 
+//      - CABLEADO Y CONEXIONADO GENERAL
+//      - 
+//      11.17 
+//          EL PCF 
+//            PCF_x.begin(Valor) | Valor 0x00 Salidas, 0xFF Entradas 
+//       
+//          - TENGO QUE PODER LEER UN SENSOR DESDE LOS PCF_1 y 2
+//      NO ES BUENA IDEA LEER LOS US DESDE EL PCF YA QUE HAY UN DELAY MUY GRANDE EN EL BUS I2C LO QUE IMPOSIBILITA LA LECTURA CORRECTA
+//
 //      11.16 - AGREGO SEGUNDO CANAL I2C PARA LOS PCA Y MODIFICO LA FUNCION DE SCANNER I2C 
 //          I2C SCANNER Canal 0 -> Wire      SDA_1 21 y SCL_1 22
-//          I2C device found at address 0x20  !
-//          I2C device found at address 0x22  !
-//          I2C device found at address 0x24  !
+//          I2C device found at address 0x20  ! MCP_1
+//          I2C device found at address 0x22  ! PCF_1
+//          I2C device found at address 0x24  ! PCF_2
 //
 //          I2C SCANNER Canal 1 -> Wire1     SDA_2 18 y SCL_2 19
-//          I2C device found at address 0x40  !
-//          I2C device found at address 0x41  !
-//          I2C device found at address 0x70  ! * no se que es esto 
+//          I2C device found at address 0x40  ! PCA_1
+//          I2C device found at address 0x41  ! PCA_2
+//          I2C device found at address 0x70  ! * no se que es esto *
 //
 //      11.14 - LISTO
 //          MURIO EL CHIPKIT - VOY A APROVECHAR DE MIGRAR A ESP32 
