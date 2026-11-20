@@ -1,16 +1,50 @@
+
+//**********************************************************************
+//****  PINOUT ESP32
+//
+//  Izquierdo
+//  EN
+//  5  GPIO36   ADC1_0  VP  // INPUT ONLY
+//  8  GPIO39   ADC1_3  VN  // INPUT ONLY
+//  10 GPIO34   ADC1_6      // INPUT ONLY
+//  11 GPIO35   ADC1_7      // INPUT ONLY
+//  12 GPIO32   ADC1_4  RTC
+//  13 GPIO33   ADC1_5  
+//  14 GPIO25   ADC2_8  DAC 1
+//  15 GPIO26   ADC2_9  DAC 2
+//  16 GPIO27   ADC2_7
+//  17 GPIO14   ADC2_6
+//  18 GPIO12   ADC2_5
+//
+//  20 GPIO13   ADC2_4   
+
+//  DERECHO
+//  36 GPIO23   MOSI
+//  39 GPIO22   I2C SCL   RTS 0
+//  41 GPIO1    TXD CLK3
+//  40 GPIO3    RXD CLK2
+//  42 GPIO21   I2C SDA
+//  38 GPIO19   MISO
+//  35 GPIO18   SCK
+//  34 GPIO5    SS
+//  27 GPIO17   TXD 2
+//  25 GPIO16   RXD 2
+//  24 GPIO4    ADC2_0
+//  22 GPIO2    ADC2_2
+//  21 GPIO15   ADC2_3
+
 //**********************************************************************
 //****      libreria I2C
-#include <Wire.h>
+
 
 // Definir pines para el primer bus I2C (Wire)
 #define SDA_1 21
 #define SCL_1 22
 
-// Definir pines para el segundo bus I2C (Wire1)
-#define SDA_2 18
-#define SCL_2 19
+// Definir pines para el primer bus I2C (Wire1)
+#define SDA_2 16
+#define SCL_2 17
 
-//#include "PCF8574.h"
 #include <PCF8574_library.h>
 
 PCF8574 PCF_22(0x22);      // Sensores Ultrasonicos
@@ -20,10 +54,8 @@ PCF8574 PCF_24(0x24);      // Sensores Infrarrojos
 MCP23017 MCP_20(0x20);     // Expansor de pines
 
 #include "PCA9685.h"
-PCA9685 PCA9685_40(0x40);  // Motores
-PCA9685 PCA9685_41(0x41);  // Servos      // REVISAR DIRECCION
-
-const int ledPin = 2;      // LED azul integrado en la placa
+PCA9685 PCA9685_40(0x40,&Wire1);  // Motores     // Direccion, Canal I2C
+PCA9685 PCA9685_41(0x41,&Wire1);  // Servos      // Direccion, Canal I2C
 
 void Check_PCF_22(){
   if (PCF_22.isOnline()) {
@@ -50,23 +82,10 @@ void Check_PCF_24(){
   }
 }
 
-void Check_PCA9685_41(){
-  if (PCA9685_41.begin() == true) {
-    Serial.println("PCA9685_41 SERVOS Conectado!");
-    Serial.print("PCA9685_LIB_VERSION: ");Serial.println(PCA9685_LIB_VERSION);
-    Serial.print("PCA9685_DIRECCION: "); Serial.println(PCA9685_41.getAddress(), HEX);
-    Serial.println(" ");
-  }
-  else {
-    Serial.println("PCA9685_41 SERVOS NO_Conectado! REVISAR !!!");
-  }
-}
-
 void Check_MCP23017(){
   if (MCP_20.begin() == true) {
-    Serial.println("MCP23017 Conectado!");
+    Serial.print("MCP23017 Conectado!"); Serial.print("DIRECCION: "); Serial.println(MCP_20.getAddress(), HEX);
     Serial.print("MCP23017_LIB_VERSION: ");Serial.println(MCP23017_LIB_VERSION);
-    Serial.print("MCP23017_DIRECCION: "); Serial.println(MCP_20.getAddress(), HEX);
     Serial.println(" ");
   }
   else {
@@ -74,16 +93,68 @@ void Check_MCP23017(){
   }
 }
 
-void Check_PCA9685_40(){
-  if (PCA9685_40.begin() == true) {
-    Serial.println("PCA9685_40 MOTOR Conectado!");
+void Check_PCA9685_41(){
+  if (PCA9685_41.begin() == true) {
+    Serial.print("PCA9685_SERVOS Conectado!"); Serial.print("DIRECCION: "); Serial.println(PCA9685_41.getAddress(), HEX);
     Serial.print("PCA9685_LIB_VERSION: ");Serial.println(PCA9685_LIB_VERSION);
-    Serial.print("PCA9685_DIRECCION: "); Serial.println(PCA9685_40.getAddress(), HEX);
     Serial.println(" ");
   }
   else {
-    Serial.println("PCA9685_40 MOTOR NO_Conectado! REVISAR !!!");
+    Serial.print("PCA9685 SERVOS NO_Conectado! REVISAR !!!"); Serial.print("DIRECCION: "); Serial.println(PCA9685_41.getAddress(), HEX);
   }
+}
+
+void Check_PCA9685_40(){
+  if (PCA9685_40.begin() == true) {
+    Serial.print("PCA9685_MOTOR Conectado!"); Serial.print("DIRECCION: "); Serial.println(PCA9685_40.getAddress(), HEX);
+    Serial.print("PCA9685_LIB_VERSION: ");Serial.println(PCA9685_LIB_VERSION);
+
+    Serial.println(" ");
+  }
+  else {
+    Serial.print("PCA9685_40 MOTOR NO_Conectado! REVISAR !!!"); Serial.print("DIRECCION: "); Serial.println(PCA9685_40.getAddress(), HEX);
+  }
+}
+
+void Init_I2C(){
+
+//**** Comunicacion I2C
+  // INICIO I2C 0 
+  // Usa GPIO 21 (SDA) y GPIO 22 (SCL) por defecto
+  // para PCF 1 y 2
+  Wire.begin(SDA_1, SCL_1,100000);    
+  Wire.write(0xFF); // Pone los 8 pines (P0 a P7) en HIGH (modo lectura)
+
+  //**** Inicio MCP23017
+  //  MCP_20.pinMode8(0, 0xFF); // Iniciar puerto A como salida (0x00) y puerto B como entrada (0xFF)
+  //  MCP_20.pinMode8(1, 0xFF); // Iniciar puerto A como salida (0x00) y puerto B como entrada (0xFF)
+  MCP_20.begin(0x0000); 
+  MCP_20.setPullup16(0x0000);
+  MCP_20.pinMode16(0xFFFF);
+  MCP_20.write16(0x0000);
+  Check_MCP23017();
+
+  //**** Inicio PCF_22
+  PCF_22.begin(0x22);
+  Check_PCF_22();
+
+  //**** Inicio PCF_24
+  PCF_24.begin(0x24);
+  Check_PCF_24();
+
+  // INICIO I2C 0 
+  // Usa GPIO 21 (SDA) y GPIO 22 (SCL) por defecto
+  // para PCF 1 y 2
+  Wire1.begin(SDA_2, SCL_2,100000);    
+
+  //**** Inicio PCA_40
+  PCA9685_40.begin();
+  Check_PCA9685_40();
+  
+  //**** Inicio PCA_41
+  PCA9685_41.begin();
+  Check_PCA9685_41();
+
 }
 
 // Chequeo de pines de los modulos I2C
@@ -270,6 +341,8 @@ void I2C_Scan1( int C ){
 
 //  Frente  Der.Sensor US
 
+
+
 //**************************************************************************************************
 //  PCF8574_24 SENSORES INFRARROJOS
 //  INT
@@ -311,6 +384,12 @@ void Prueba_SPresenciaIR(){
 }
 
 //**************************************************************************************************
+
+void Prueba_SDistancia_US(){
+
+
+}
+
 
 void Prueba_Giroscopio(){}
 

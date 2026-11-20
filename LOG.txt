@@ -26,10 +26,10 @@
 //      MOTORES TRASEROS            MIGRAR A ESP32, CON PCA8574
 //      SENSORES,                   
 //       ENCODERS                   MIGRAR A ESP32, DIRECTO AL ESP32 ?
-//       DISTANCIA US FRONTALES     MIGRAR A ESP32, CON PCF8574
-//       DISTANCIA US TRASEROS      MIGRAR A ESP32, CON PCF8574
-//       IR  FRONTALES              MIGRAR A ESP32, CON PCF8574
-//       IR  TRASEROS               MIGRAR A ESP32, CON PCF8574
+//       DISTANCIA US FRONTALES     MIGRAR A ESP32, CON PCF8574     
+//       DISTANCIA US TRASEROS      MIGRAR A ESP32, CON PCF8574     
+//       IR  FRONTALES              MIGRAR A ESP32, CON PCF8574     Funcion en ESP32 ok, falta pasarlo al PCF, por lentitud del bus no se si se pueda
+//       IR  TRASEROS               MIGRAR A ESP32, CON PCF8574     Funcion en ESP32 ok,
 //       SEGUIDOR DE LINEA FRONTAL  MIGRAR A ESP32, NO DEFINIDO 
 //      Implementar I2C             * OK, PCA OK 
 //      Escanner I2C                * OK, PCA OK, modificado para escanear los 2 canales I2C
