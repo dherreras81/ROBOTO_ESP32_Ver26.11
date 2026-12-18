@@ -5,13 +5,9 @@ const int ledPin = 2;      // LED azul integrado en la placa
 
 #include <ROBOTO_Ver26.11.h>
 
-// Include Library
-#include <SimpleCLI.h>
+#include <SimpleCLI.h> // Include Library
 
 #include <CLI.h>  
-
-  const uint8_t trigPinPCF =  5; //P1; // PCF8574 pin for TRIG
-  const uint8_t echoPinPCF = 18; //P0; // PCF8574 pin for ECHO
 
 //****  PRESIONAR Y SOLTAR AMBOS BOTONES PARA PROGRAMAR ****//
 void setup(){
@@ -20,13 +16,14 @@ void setup(){
   Serial.println("Serial Conf: OK!");
   Serial.println(" ");
 
+  // Inicio I2C
   Init_I2C();
 
-  // CONFIGURACION DE PINES PARA LECTURA
-  PCF_22.pinMode(P0,INPUT);
-  PCF_22.pinMode(P1,INPUT);
-  PCF_22.pinMode(P2,INPUT);
-  PCF_22.pinMode(P3,INPUT);
+  // Inicio los 4 sensores
+  hcsr04Begin();
+
+  // Inicio los encoders
+  Setup_Encoders();
 
   //**************************************************************//
   //  Configuracion CLI  
@@ -34,11 +31,9 @@ void setup(){
   Conf_CLI(); 
   Serial.println("**************************************************************");
   //**************************************************************//
-  //  Conf Pines Sensor Distancia US
 
-  pinMode(trigPinPCF,OUTPUT);
-  pinMode(echoPinPCF,INPUT);
-
+  PCA9685_40.begin();
+  PCA9685_41.begin();
 }
 
 void loop(){
@@ -83,29 +78,27 @@ void loop(){
 
 //**************************************************************//
 //  PROBAR CODIGO DIRECTAMENTE 
-//  Generate trigger pulse using PCF8574
-//  const uint8_t trigPinPCF = P1; // PCF8574 pin for TRIG
-//  const uint8_t echoPinPCF = P0; // PCF8574 pin for ECHO
-// Both pins are on PCF8574
 
+//  Motores(1,60); // Avanza 60% de velocidad
+/*
+ if (cambio_Der) {
+    noInterrupts();
+    int valorActual = contador_Der;
+    cambio_Der = false;
+    interrupts();
+    Serial.println(valorActual);
+  }
 
-  // Generate trigger pulse using PCF8574
-  digitalWrite(trigPinPCF, LOW);
-  delayMicroseconds(2);
-  digitalWrite(trigPinPCF, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(trigPinPCF, LOW);
-
-  // Measure ECHO pulse duration
-  long duration = pulseIn(echoPinPCF, HIGH, 30000); // 30ms timeout
-  float  distanceCm = (duration * 0.0343) / 2;
-
-  Serial.print("  duration :");Serial.println(duration); 
-  Serial.print("distanceCm :");Serial.println(distanceCm); 
-  Serial.println("  ");
+ if (cambio_Izq) {
+    noInterrupts();
+    int valorActual = contador_Izq;
+    cambio_Izq = false;
+    interrupts();
+    Serial.println(valorActual);
+  }
+*/
 
 //**************************************************************//
-
   digitalWrite(ledPin, LOW);
   delay(300);
 }

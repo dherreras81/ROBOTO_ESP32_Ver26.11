@@ -7,19 +7,24 @@ SimpleCLI cli;
 Command Menu;           //  
 Command Clear;          //  
 Command P_Scanner_I2C;  //  OK
-Command P_SRueda;       //  
+Command P_Encoders;     //  
 Command P_BlueTooth;    //  OK
 Command P_SDistancia;   //  
 Command P_SLinea;       //  
 Command P_Giroscopio;   //  OK solo hay q conectarlo
-Command P_Motores;      //  Probando
+Command P_Motores;      //  En Desarrollo
 Command P_ServosCuello; //  OK
 
 Command P_PCF8574;      //  OK
 Command P_MCP23017;     //  OK
+Command P_PCA9685;      //  OK
 
-Command P_SPresenciaIR;  //  OK
-Command P_SDistanciaUS;  //  OK
+Command P_SPresenciaIR; //  OK
+Command P_SDistanciaUS; //  OK
+
+Command P_Pines;
+
+Command P_Movimientos;  //  En Desarrollo
 
 #define CHAR_ABORTAR  'q'       // o 0x03 para Ctrl+C
 #define LINEA_MAX     64
@@ -46,16 +51,22 @@ void MenuCallback(cmd* a){
  
   Serial.println("10. Prueba_PCF8574 ");      // Probar PCF8574 1 y 2
   Serial.println("11. Prueba_MCP23017 ");     // Probar MCP23017
+  Serial.println("12. Prueba_PCA9685 ");     // Probar MCP23017
   
-  Serial.println("12. Prueba_SPresencia  ");   // Probar Sensor de Presencia
-  Serial.println("13. Prueba_SDistanciaUS");   // Probar Sensor de Presencia
+  Serial.println("13. Prueba_SPresencia  ");   // Probar Sensor de Presencia
+  Serial.println("14. Prueba_SDistanciaUS");   // Probar Sensor de Presencia
+  Serial.println("15. Prueba_Pines");   // Probar Sensor de Presencia
 
+  Serial.println("16. Prueba_Movimientos");   // Probar Sensor de Presencia
+  
+  Serial.println("");
   Serial.println("# ");  
 }
 
 //**********************************************************************************
 // ---------- Confirmación y/n        ----------
 // Devuelve true si el usuario confirma (y), false si no (n o timeout).
+//
 bool confirmarSalida(){
   Serial.println();
   Serial.print("Salir? (y/n): ");
@@ -85,6 +96,7 @@ bool confirmarSalida(){
 //**********************************************************************************
 // ---------- Cancelación de programa ----------
 // Devuelve true si llegó el carácter de abortar. Descarta el resto de bytes pendientes.
+//
 bool cancelado(){
   while (Serial.available()) {
     if (Serial.read() == CHAR_ABORTAR) {
@@ -98,7 +110,51 @@ bool cancelado(){
 }
 
 //**********************************************************************************
+//  Prueba Pines Prueba_Pines -Pin1 PIN -IO1 0/1 OUTPUT/INPUT
+//
+void P_PinesCallback(cmd* c){
+    Command cmd(c);
+    Argument argA = cmd.getArgument("Pin1");
+    Argument argB = cmd.getArgument("IO1");
+
+    int Pin = argA.getValue().toInt();    // PIN
+    int IO  = argB.getValue().toInt();    // PIN MODE
+    // IO : INPUT / OUTPUT
+    // CONFIGURACION DE PINES PARA LECTURA
+
+    if (IO == 0){
+        pinMode(Pin,OUTPUT);
+        }
+    else{
+        pinMode(Pin,INPUT);
+        }
+
+    Serial.println("ingresa PIN a Probar ");
+    Serial.println(" Pines 32,33,34,35 Solo como INPUT");
+    Serial.print("PIN: "); Serial.println(Pin);
+    Serial.print("IO: "); Serial.print(IO); Serial.println(" - 0 OUT / 1 IN ");
+
+     while(true){
+        if (cancelado()) {
+            Serial.println("Programa cancelado por el usuario.");
+            Serial.println("# Esperando Comando");
+            return;                    // <- aquí se interrumpe el callback
+        }
+
+        Serial.print("PIN: "); Serial.print(Pin); Serial.println(" HIGH"); 
+        digitalWrite(Pin, HIGH); 
+        delay(500);
+        Serial.print("PIN: "); Serial.print(Pin); Serial.println(" LOW"); 
+        digitalWrite(Pin, LOW);
+        delay(500);
+
+    } 
+
+}
+
+//**********************************************************************************
 //  Command Prueba_SPresencia_IR
+//
 void P_SPresenciaIRCallback(cmd* c){
 
     Check_PCF_22();
@@ -132,46 +188,46 @@ void P_SPresenciaIRCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_SDistancia_US
+//  Command 
+//  Prueba_SDistancia_US        LISTO
+//
+
 void P_SDistanciaUSCallback(cmd* c){
+    Command cmd(c);
+    Argument argA = cmd.getArgument("Echo");
+    Argument argB = cmd.getArgument("Trigger");
 
-    if (PCF_24.isOnline()) {
-        Serial.println("PCF8574_22 SENSORES ULTRASONICOS Conectado!");
-        Serial.println(" ");
-    }
-    else {
-        Serial.println("PCF8574_22 SENSORES ULTRASONICOS NO_Conectado! REVISAR !!!");
+    //int Echo = argA.getValue().toInt();    // PIN
+    //int Trigger  = argB.getValue().toInt();    // PIN MODE
 
-        while(true){
-            if (cancelado()) {
-                Serial.println("Programa cancelado por el usuario.");
-                Serial.println("# Esperando Comando");
-                return;                    // <- aquí se interrumpe el callback
-            }
-        }
-    }
+    //int Echo = ECHO_FD;
+    //int Trigger = TRIG_FD;
 
-    Serial.println(F("TRIG: P1, ECHO: P0"));
-
+    //Serial.print("ECHO: "); Serial.println(Echo);
+    //Serial.print("TRIGGER: "); Serial.println(Trigger);
+    
     while(true){
         if (cancelado()) {
             Serial.println("Programa cancelado por el usuario.");
             Serial.println("# Esperando Comando");
             return;                    // <- aquí se interrumpe el callback
         }
-        //**************************************************
-        // Generate trigger pulse using PCF8574
-        
-        
 
+        //**************************************************
+        //hcsr04_cm(byte Echo_, byte Trigger_)
+
+        Prueba_SDistancia_US();
+       
         //**************************************************
 
     }
-    
+
 }
 
 //**********************************************************************************
-//  Command Prueba_PCF8574;     MODULOS DE ENTRADAS 
+//  Command Prueba_PCF8574;     LISTO     
+//  MODULOS DE ENTRADAS 
+//
 void P_PCF8574Callback(cmd* c){
     Serial.println("EN PRUEBA PCF8574");
 
@@ -206,7 +262,8 @@ void P_PCF8574Callback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_MCP23017
+//  Command Prueba_MCP23017     LISTO
+//
 void P_MCP23017Callback(cmd* c){
     Serial.println("EN PRUEBA MCP23017");
 
@@ -237,7 +294,36 @@ void P_MCP23017Callback(cmd* c){
 }
 
 //**********************************************************************************
+//  Command Prueba_PCA9685      LISTO
+//
+void P_PCA9685Callback(cmd* c){
+    Serial.println("EN PRUEBA PCF8574");
+
+    if (!PCA9685_41.begin()){
+        Serial.println(F("ERROR: Could not initialize PCF8574! Check wiring, I2C address, SDA/SCL connections and power."));
+        while(1) delay(100);
+    }
+    else {
+        Serial.println("PCA 41 - Conectado");
+
+        for(int i=0; i<=15; i++){
+            Serial.print("Contador: "); Serial.println(i);
+
+            Serial.println("high");
+            PCA9685_41.write1(i,HIGH);
+            delay(300);
+            Serial.println("low");
+            PCA9685_41.write1(i,LOW);
+            delay(300);
+        }
+    Serial.println("Terminado");
+
+    }
+}
+
+//**********************************************************************************
 //  Callback Funcion para limpiar la pantalla
+//
 void ClearCallback(cmd* c){
   Serial.println("Clear");
   byte i;
@@ -247,7 +333,7 @@ void ClearCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Scanner_I2C;    
+//  Command Scanner_I2C;        LISTO
 void P_Scanner_I2CCallback(cmd* c){
     Command cmd(c);
     Argument argA = cmd.getArgument("Canal");
@@ -265,7 +351,7 @@ void P_Scanner_I2CCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_BlueTooth; 
+//  Command Prueba_BlueTooth;   LISTO
 void P_BlueToothCallback(cmd* c){
     Serial.println("EN PRUEBA BLUETOOTH");
 
@@ -284,7 +370,7 @@ void P_BlueToothCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_SDistancia;
+//  Command Prueba_SDistancia;  LISTO
 void P_SDistanciaCallback(cmd* c){
 
     Check_PCF_22();
@@ -304,8 +390,8 @@ void P_SDistanciaCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_SRueda;
-void P_SRuedaCallback(cmd* c){
+//  Command Prueba_SRueda;      PENDIENTE
+void P_Encoder2Callback(cmd* c){
 
     while(true){
         if (cancelado()) {
@@ -322,7 +408,7 @@ void P_SRuedaCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_SLinea;
+//  Command Prueba_SLinea;      PENDIENTE
 void P_SLineaCallback(cmd* c){
 
     while(true){
@@ -340,7 +426,7 @@ void P_SLineaCallback(cmd* c){
 }
 
 //**********************************************************************************
-//  Command Prueba_Giroscopio;
+//  Command Prueba_Giroscopio;  PENDIENTE 
 //
 void P_GiroscopioCallback(cmd* c){
     Serial.println("EN PRUEBA GIROSCOPIO");
@@ -360,40 +446,173 @@ void P_GiroscopioCallback(cmd* c){
 
 //**********************************************************************************
 //  Command Prueba_Motores;
-//
+//  PROBAR WRITE Y PWM POR PARTES PARA CADA MOTOR 
+//  PODRÍA SER ARGUMENTO, MOTOR, SENTIDO, VELOCIDAD
+//  Listo, * terminar el callback, no tiene todos los argumentos en el setup
 void P_MotoresCallback(cmd* c){
 
     Command cmd(c);
-    Argument argA = cmd.getArgument("Sentido");
-    Argument argB = cmd.getArgument("Velocidad");
 
-    int Sentido   = argA.getValue().toInt(); // Canal
-    int Velocidad = argB.getValue().toInt(); // Posicion
+    Argument argA = cmd.getArgument("Motor");
+    Argument argB = cmd.getArgument("Sentido");
+    Argument argC = cmd.getArgument("Velocidad");
+
+    int Motor     = argA.getValue().toInt(); // Motor
+    int Sentido   = argB.getValue().toInt(); // Sentido de Giro
+    int Velocidad = argC.getValue().toInt(); // Velocidad
+
+    int valorActual_Der;
+    int valorActual_Izq;
 
     Serial.println("Ingresa ");
+
+    Serial.println("EN PRUEBA MOTORES");
     Serial.print("Sentido: "); Serial.println(Sentido);
     Serial.print("Velocidad: "); Serial.println(Velocidad);
-
+    
     while(true){
         if (cancelado()) {
             Motores(0, 0); // Detener motores
+
+            MotorControl.allOFF();
+
             Serial.println("Programa cancelado por el usuario.");
             Serial.println("# Esperando Comando");
             return;                    // <- aquí se interrumpe el callback
         }
 
-        Serial.println("EN PRUEBA MOTORES");
-/*
+        Serial.print("MOTOR: ");Serial.println(Motor);        
+        Serial.print("SENTIDO: ");Serial.println(Sentido);
+        Serial.print("VELOCIDAD: ");Serial.println(Velocidad);
+        Serial.print("Vel_Der_Raw: ");Serial.println(Vel_Der_Raw);
+        Serial.print("Vel_Izq_Raw: ");Serial.println(Vel_Izq_Raw);
+        Serial.println("");
+
         Motores(Sentido, Velocidad);
-        delay(3000);
-        Motores(0,0);
-*/
-//        Serial.print("Pos Enc Der"); Serial.println(Posicion_Der);
-//        Serial.print("Pos Enc Izq"); Serial.println(Posicion_Izq);
+
+        if (cambio_Der) {
+            noInterrupts();
+            valorActual_Der = contador_Der;
+            cambio_Der = false;
+            interrupts();
+            //Serial.println(valorActual_Der);
+        }
+        Serial.print("Encoder Der: ");Serial.println(valorActual_Der);
+
+        if (cambio_Izq) {
+            noInterrupts();
+            valorActual_Izq = contador_Izq;
+            cambio_Izq = false;
+            interrupts();
+            //Serial.println(valorActual_Izq);
+        }
+        Serial.print("Encoder Izq: ");Serial.println(valorActual_Izq);
+
+        delay(300);
 
     } 
 
 }
+
+//**********************************************************************************
+//  Command Movimientos;
+//  Prueba de Movimientos con Encoder
+
+void P_MovimientosCallback(cmd* c){
+
+    Command cmd(c);
+
+    Argument argA = cmd.getArgument("Movimiento");
+    int f_probar     = argA.getValue().toInt(); // Motor
+ 
+    // f_probar  = 0; // 1 Avanzar, 2 Retroceder, 3 Girar Derecha, 4 Girar Izquierda
+
+    Argument argB = cmd.getArgument("SP");
+    int SP = argB.getValue().toInt(); // SP
+
+    Argument argC = cmd.getArgument("Vel");
+    int Vel = argC.getValue().toInt(); // Vel
+
+    Serial.println("EN PRUEBA MOVIMIENTOS");
+    while(true){
+        if (cancelado()) {
+            SP = 0;
+            Vel = 0;
+
+            Serial.println("Programa cancelado por el usuario.");
+            Serial.println("# Esperando Comando");
+            return;                    // <- aquí se interrumpe el callback
+        }
+
+        switch (f_probar)
+        {
+        case 1: //  AVANZAR
+            while (true){
+                if(cancelado()) {
+                    SP = 0;
+                    Vel = 0;
+                    VA_Av=0;
+                    Flag_Av=0;
+                    Motores(0,0);                 //  Detenido
+                    Serial.println("Programa cancelado por el usuario.");
+                    Serial.println("# Esperando Comando");
+                    return;                    // <- aquí se interrumpe el callback
+                }
+                Serial.print("Avanzando ");Serial.print("SP: ");Serial.print(SP);Serial.print(" Vel: ");Serial.println(Vel);
+                Avanzar(SP, Vel);
+                Serial.println("Terminado Avanzar");
+                return;
+            }
+            break;
+        case 2: //  RETROCEDER
+            while (true){
+                if(cancelado()) {
+                    SP = 0;
+                    Vel = 0;
+                    VA_Av=0;
+                    Flag_Av=0;
+                    Motores(0,0);                 //  Detenido
+                    Serial.println("Programa cancelado por el usuario.");
+                    Serial.println("# Esperando Comando");
+                    return;                    // <- aquí se interrumpe el callback
+                }
+                Serial.print("Retrocediendo");Serial.print("SP: ");Serial.print(SP);Serial.print(" Vel: ");Serial.println(Vel);
+                Retroceder(SP, Vel);
+                Serial.println("Terminado Retroceder");
+                return;
+            }
+            break;
+        case 3: //  GIRA DERECHA
+            while (true){
+                if(cancelado()) {
+                    Serial.println("Programa cancelado por el usuario.");
+                    Serial.println("# Esperando Comando");
+                    return;                    // <- aquí se interrumpe el callback
+                }
+                Serial.print("Girando Derecha");Serial.print("SP: ");Serial.print(SP);Serial.print(" Vel: ");Serial.println(Vel);
+                Girar_Derecha(SP, Vel);
+                delay(200);
+            }
+            break;
+        case 4: //  GIRA IZQUIERDA  
+            while (true){
+                if(cancelado()) {
+                    Serial.println("Programa cancelado por el usuario.");
+                    Serial.println("# Esperando Comando");
+                    return;                    // <- aquí se interrumpe el callback
+                }
+            Serial.print("Girando Izquierda");Serial.print("SP: ");Serial.print(SP);Serial.print(" Vel: ");Serial.println(Vel);
+            Girar_Izquierda(SP, Vel);
+            delay(200);
+            }
+            break;
+        default:
+            break;
+        }
+        break;
+    } 
+}
+
 
 //**********************************************************************************
 //  Command Prueba_ServosCuello;
@@ -454,8 +673,16 @@ void P_ServosCuelloCallback(cmd* c){
 //          Izq < dist minima 
 //          
 void programa_1callback(cmd* c){
+    while(true){
+        if (cancelado()) {
+            Serial.println("Programa cancelado por el usuario.");
+            Serial.println("# Esperando Comando");
+            return;                    // <- aquí se interrumpe el callback
+        }
 
-    Programa_1();
+        Programa_1();
+
+    } 
 
 }
 
@@ -487,7 +714,7 @@ void Conf_CLI(){
 
     //Creo el Comando 4. Prueba Sensores Rueda
     Serial.print("Creando Comando: ");Serial.println("Prueba SensoresRueda");
-    P_SRueda = cli.addCommand("Prueba_SRueda", P_SRuedaCallback);
+    P_Encoders = cli.addCommand("Prueba_SRueda", P_Encoder2Callback);
 
     //Creo el Comando 5. Prueba Sensores Linea
     Serial.print("Creando Comando: ");Serial.println("Prueba SensoresLinea");
@@ -501,8 +728,9 @@ void Conf_CLI(){
     Serial.print("Creando Comando: ");Serial.println("Prueba Motores");
     P_Motores = cli.addCommand("Prueba_Motores", P_MotoresCallback);
     // Comandos de la funcion 
-    P_Motores.addPositionalArgument("Sentido");      // 1er valor sin etiqueta
-    P_Motores.addPositionalArgument("Velocidad");   // 2do valor sin etiqueta
+    P_Motores.addPositionalArgument("Motor");       // 1er valor sin etiqueta
+    P_Motores.addPositionalArgument("Sentido");     // 2do valor sin etiqueta
+    P_Motores.addPositionalArgument("Velocidad");   // 3er valor sin etiqueta
 
     //Creo el Comando 8. Prueba Servos Cuello
     Serial.print("Creando Comando: ");Serial.println("Prueba ServosCuello");
@@ -526,7 +754,25 @@ void Conf_CLI(){
     // Creo el comando 13. Prueba Sensores de Distancia US
     Serial.print("Creando Comando: ");Serial.println("Prueba Sensores de Distancia US");
     P_SDistanciaUS = cli.addCommand("Prueba_SDistanciaUS", P_SDistanciaUSCallback);
+    P_SDistanciaUS.addPositionalArgument("Echo");  
+    P_SDistanciaUS.addPositionalArgument("Trigger");
 
+    //Creo el Comando menu
+    Serial.print("Creando Comando: ");Serial.println("Prueba de Pines");
+    P_Pines= cli.addCommand("Prueba_Pines", P_PinesCallback);
+    P_Pines.addPositionalArgument("Pin1");
+    P_Pines.addPositionalArgument("IO1");    
+
+    //Creo el Comando menu
+    Serial.print("Creando Comando: ");Serial.println("Prueba PCA_9685");
+    P_PCA9685= cli.addCommand("Prueba_PCA", P_PCA9685Callback);
+
+    //Creo el Comando 
+    Serial.print("Creando Comando: ");Serial.println("Prueba_Movimientos");
+    P_Movimientos= cli.addCommand("Prueba_Movimientos", P_MovimientosCallback);
+    P_Movimientos.addPositionalArgument("Movimiento");  // 1 Avanzar, 2 Retroceder, 3 Girar Derecha, 4 Girar Izquierda
+    P_Movimientos.addPositionalArgument("SP");          // SP
+    P_Movimientos.addPositionalArgument("Vel");         // Vel
 
     Serial.println("Listo..");
     Serial.println("Ingresa menu para ver los programas disponibles ");

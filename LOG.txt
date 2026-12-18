@@ -1,54 +1,68 @@
 //**************************************************************************************************
 //  NOTAS:
 //  IDEAS:  1. TABLET COMO CONTROLADOR Y MONITOR DE ESTADO, 
-//          2. USAR LOS PINES DE UART/USB PARA COMUNICAR POR BLUETOOTH, ASÍ NO TENGO Q RE CODIFICAR EL PROGRAMA Y LIBRERÍAS
-//          3. PROGRAMA de CONTROL RC DESDE APP Android
-//          4. DISTANCIA IR * IDEA, HACER UN RADAR O SIMILAR A "LIDAR" 
+//          2. PROGRAMA de CONTROL RC DESDE APP Android
+//          3. DISTANCIA IR * IDEA, HACER UN RADAR O SIMILAR A "LIDAR" 
 // 
 //**************************************************************************************************
 //**************************************************************************************************
 //  ETAPA                           ESTADO
 //  CABLEADO Y CONEXIONADO          
-//      MOTORES FRONTALES           ** REHACER, Probar Drivers
-//      MOTORES TRASEROS            ** REHACER, Probar Drivers
+//      MOTORES FRONTALES           RE CABLEAR ** REHACER, Probar Drivers
+//      MOTORES TRASEROS            RE CABLEAR ** REHACER, Probar Drivers
 //      SENSORES,                   
-//       ENCODERS                   ** REHACER
-//       DISTANCIA US FRONTALES     Soportes OK,    ** REHACER
-//       DISTANCIA US TRASEROS      Soportes OK,    ** REHACER
-//       IR  FRONTALES              Soportes OK,    ** REHACER
-//       IR  TRASEROS               Soportes OK,    ** REHACER
+//       ENCODERS                   LISTO,      ** REHACER
+//       DISTANCIA US FRONTALES     Soportes OK,** REHACER
+//       DISTANCIA US TRASEROS      Soportes OK,** REHACER
+//       IR  FRONTALES              Soportes OK,** REHACER
+//       IR  TRASEROS               Soportes OK,** REHACER
 //       SEGUIDOR DE LINEA FRONTAL  Diseñar Soporte y Comunicaciones, I2C       ** REHACER
 //      LCD SPI                     ** REHACER
 // 
 //  SOFTWARE
-//      CLI                         * MIGRAR A ESP32, Falta codigo en el MAIN, PROBAR FUNCIONAMIENTO Y SUB FUNCIONES DE PRUEBAS
-//      MOTORES FRONTALES           MIGRAR A ESP32, CON PCA8574
-//      MOTORES TRASEROS            MIGRAR A ESP32, CON PCA8574
+//      CLI                         LISTO,      MIGRAR A ESP32, Falta codigo en el MAIN, PROBAR FUNCIONAMIENTO Y SUB FUNCIONES DE PRUEBAS
+//      MOTORES FRONTALES           LISTO,      MIGRAR A ESP32, CON PCA8574     
+//      MOTORES TRASEROS            LISTO       MIGRAR A ESP32, CON PCA8574     
+//                                  LISTO,      setChannelOn -> pasar a nueva librería de control x PCA
 //      SENSORES,                   
-//       ENCODERS                   MIGRAR A ESP32, DIRECTO AL ESP32 ?
-//       DISTANCIA US FRONTALES     MIGRAR A ESP32, CON PCF8574     
-//       DISTANCIA US TRASEROS      MIGRAR A ESP32, CON PCF8574     
-//       IR  FRONTALES              MIGRAR A ESP32, CON PCF8574     Funcion en ESP32 ok, falta pasarlo al PCF, por lentitud del bus no se si se pueda
-//       IR  TRASEROS               MIGRAR A ESP32, CON PCF8574     Funcion en ESP32 ok,
-//       SEGUIDOR DE LINEA FRONTAL  MIGRAR A ESP32, NO DEFINIDO 
-//      Implementar I2C             * OK, PCA OK 
-//      Escanner I2C                * OK, PCA OK, modificado para escanear los 2 canales I2C
-//      Gyroscopio                  ** REHACER I2C, Instalado en el MAIN, OK, TENGO COMUNICACION.
-//      PCA 9685 1                  * PRUEBA OK Y FUNCION DE LECTURA
-//      PCA 9685 2                  * PRUEBA OK Y FUNCION DE LECTURA
-//      MCP 23017 1                 * PRUEBA OK, REVISAR CONFIGURACION PARA QUE LOS PINES SEAN INPUTS
-//      Fuente Servos               ** REHACER
-//      BT01 Y BT02                 // REVISAR COMO SE USA ESTA LIBRERIA, PUEDE SER QUE NO SEA NECESARIA
+//       ENCODERS                   LISTO       QUEDAN DIRECTO AL ESP. MIGRAR A ESP32, DIRECTO AL ESP32 ?
+//       DISTANCIA US FRONTALES     LISTO       MIGRAR A ESP32, CON PCF8574     Funcion en ESP32 ok, falta pasarlo al PCF, por lentitud del bus no se PUEDE
+//       DISTANCIA US TRASEROS      LISTO       MIGRAR A ESP32, CON PCF8574     Funcion en ESP32 ok, falta pasarlo al PCF, por lentitud del bus no se PUEDE
+//       IR  FRONTALES              LISTO       MIGRAR A ESP32, CON PCF8574     OK, Funcion en PCF8574
+//       IR  TRASEROS               LISTO       MIGRAR A ESP32, CON PCF8574     OK, Funcion en PCF8574
+
+//       SEGUIDOR DE LINEA FRONTAL  MIGRAR A ESP32, NO DEFINIDO     
+
+//      Implementar I2C             LISTO       * OK, PCA OK 
+//      Escanner I2C                LISTO       * OK, PCA OK, modificado para escanear los 2 canales I2C
+//      Gyroscopio                  PENDIENTE   ** REHACER I2C, Instalado en el MAIN, OK, TENGO COMUNICACION.
+//      PCA 9685 1                  LISTO       * PRUEBA OK Y FUNCION DE LECTURA
+//      PCA 9685 2                  LISTO       * PRUEBA OK Y FUNCION DE LECTURA
+//      MCP 23017 1                 PENDIENTE   * PRUEBA OK, REVISAR CONFIGURACION PARA QUE LOS PINES SEAN INPUTS
+//      PCF 8574_1                  LISTO       * Encuentra la direccion pero falta probar
+//      PCF 8574_2                  LISTO       * Encuentra la direccion pero falta probar
+//      Fuente Servos               LISTO       ** REHACER
+//      BT01 Y BT02                 // NO SE USARAN ** REVISAR COMO SE USA ESTA LIBRERIA, PUEDE SER QUE NO SEA NECESARIA
 //
 //      DEBUG EN TABLET POR BLUETOOTH DEL ESP32
 //  
 //**************************************************************************************************
 //  FECHA: 
 //  2026    
-//          
-//      - CONECTAR FUENTES DE PODER PARA ALIMENTAR EL CONTROLADOR Y LAS PCA 1 y 2 
 //      - CABLEADO Y CONEXIONADO GENERAL
-//      - 
+//      12.14
+//          Agrego pruebas de Movimientos, 
+//          *LISTO, Avanzar
+//          *LISTO, Retroceder
+//      hacer funcion para avanzar / retroceder por par de ruedas, derecha - izquierda
+//          Girar_Derecha , 
+//          Girar_Izquierda 
+//          *LISTO, Agrego pruebas  de encoder a la funcion de prueba de los motores
+//      12.03
+//          Programa de Prueba de motores OK
+//          * LISTO. CONECTAR FUENTES DE PODER PARA ALIMENTAR EL CONTROLADOR Y LAS PCA 1 y 2 
+//      11.27
+/           agrego programa, prueba de pines, blink, indicar pin y si es input o output
 //      11.17 
 //          EL PCF 
 //            PCF_x.begin(Valor) | Valor 0x00 Salidas, 0xFF Entradas 
@@ -167,3 +181,100 @@
 //
 //  CUANDO RESETEO EL MODULO BT SE PONE A 9600 BAUD, EL SKETCH TAMBIEN TIENE QUE ESTAR A LA MISMA VELOCIDAD
 //  
+
+//*******************************************************
+//      CONECTORES
+//
+//  1   3   5   6   7   8
+//  2   4   9   10  11  12
+//
+//*******************************************************
+//  Conector " A " - ESP32 -> Sensores Ultra Sonido
+//  1,2 Vcc
+//  3,4 GND
+//  5   D 34     ECHO    FD
+//  6   D 35     ECHO    FI
+//  7   D 32     ECHO    TD
+//  8   D 33     ECHO    TI
+//  9   D 25     TRIGGER FD
+//  10  D 26     TRIGGER FI
+//  11  D 27     TRIGGER TD
+//  12  D 14     TRIGGER TI
+//*******************************************************
+//*******************************************************
+//  Conector " B " - PCF_22 -> Sensores de Presencia IR
+//  1,2 Vcc
+//  3,4 GND
+//  5   PCF - P0 -> 
+//  6   PCF - P1 -> 
+//  7   PCF - P2 -> 
+//  8   PCF - P3 -> 
+//  9   PCF - P4 -> 
+//  10  PCF - P5 -> 
+//  11  PCF - P6 -> 
+//  12  PCF - P7 -> 
+//*******************************************************
+//*******************************************************
+//  Conector " C " - PCF_24 -> LIBRE  
+//  1,2 Vcc
+//  3,4 GND
+//  5   PCF - P0 -> 
+//  6   PCF - P1 -> 
+//  7   PCF - P2 -> 
+//  8   PCF - P3 -> 
+//  9   PCF - P4 -> 
+//  10  PCF - P5 -> 
+//  11  PCF - P6 -> 
+//  12  PCF - P7 -> 
+//*******************************************************
+//*******************************************************
+//  Conector " D " - PCA_40 -> MOTOR 
+//  1,2 Vcc
+//  3,4 GND
+//  5   PCA - 0  -> 
+//  6   PCA - 1  -> 
+//  7   PCA - 2  -> 
+//  8   PCA - 3  -> 
+//  9   PCA - 4  -> 
+//  10  PCA - 5  -> 
+//  11  PCA - 6  -> 
+//  12  PCA - 7  -> 
+//
+//  Conector " E " - PCA_40 -> MOTOR 
+//  1,2 Vcc
+//  3,4 GND
+//  5   PCA - 8  -> 
+//  6   PCA - 9  -> 
+//  7   PCA - 10 -> 
+//  8   PCA - 11 -> 
+//  9   PCA - 12 -> 
+//  10  PCA - 13 -> 
+//  11  PCA - 14 -> 
+//  12  PCA - 15 -> 
+//*******************************************************
+//*******************************************************
+//  Conector " F " - PCA_41 -> MOTOR 
+//  1,2 Vcc
+//  3,4 GND
+//  5   PCA - 0 -> 
+//  6   PCA - 1 -> 
+//  7   PCA - 2 -> 
+//  8   PCA - 3 -> 
+//  9   PCA - 4 -> 
+//  10  PCA - 5 -> 
+//  11  PCA - 6 -> 
+//  12  PCA - 7 -> 
+//
+//  Conector " E " - PCA_41 -> MOTOR 
+//  1,2 Vcc
+//  3,4 GND
+//  5   PCA - 8  -> 
+//  6   PCA - 9  -> 
+//  7   PCA - 10 -> 
+//  8   PCA - 11 -> 
+//  9   PCA - 12 -> 
+//  10  PCA - 13 -> 
+//  11  PCA - 14 -> 
+//  12  PCA - 15 -> 
+//*******************************************************
+//*******************************************************
